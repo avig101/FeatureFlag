@@ -42,18 +42,12 @@ def contador_visitas():
         visitas = redis_client.incr('visitas')
 
         # Evaluar flag en Split.io
-        treatment = split.get_treatment('CUSTOMER_ID', 'myflag')
-
-        # Lógica por defecto: verde impar, rojo par
-        if visitas % 2 == 0:
-            color = "red"
-        else:
-            color = "green"
+        treatment = split.get_treatment(visitas, 'myflag')
 
         # Si el feature flag en Split.io está activado, aplicar override
         if treatment == "on":
             # Mantenemos la lógica par/rojo, impar/verde
-            bg_color = color
+            bg_color = "purple"
         else:
             # Si el flag está "off", siempre verde (ejemplo)
             bg_color = "white"
