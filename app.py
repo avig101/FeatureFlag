@@ -2,6 +2,7 @@ from flask import Flask
 import redis
 import time
 import os
+import sys
 from splitio import get_factory
 from splitio.exceptions import TimeoutException
 
@@ -9,7 +10,7 @@ from splitio.exceptions import TimeoutException
 app = Flask(__name__)
 
 # --- Configuración de Split.io ---
-factory = get_factory('jjou13primeh76diu03jncl2sru1a1l7scdi')
+factory = get_factory(os.getenv("SPLIT_APY_KEY"))
 try:
     factory.block_until_ready(5)
 except TimeoutException:
@@ -25,7 +26,7 @@ def wait_for_redis():
     
     for i in range(max_retries):
         try:
-            redis_client = redis.Redis(host='localhost', port=6379, db=0)
+            redis_client = redis.Redis(host='localhost', port=os.getenv("REDIS_PORT"), db=0)
             redis_client.ping()
             print("✅ Redis conectado exitosamente")
             return redis_client
@@ -42,7 +43,7 @@ def contador_visitas():
         visitas = redis_client.incr('visitas')
 
         # Evaluar flag en Split.io
-        treatment = split.get_treatment(visitas, 'myflag')
+        treatment = split.get_treatment(visitas, os.getenv("SPLIT_FEATURE_FLAG"))
 
         # Si el feature flag en Split.io está activado, aplicar override
         if treatment == "on":
@@ -87,4 +88,4 @@ def health_check():
 
 if __name__ == '__main__':
     print("🚀 Iniciando aplicación Flask + Redis + Split.io...")
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=os.getenv("WEB_PORT"))
